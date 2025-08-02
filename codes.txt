@@ -1,0 +1,13 @@
+const accounts1 = await web3.eth.getAccounts();
+const fromAccount = accounts1[0]; // Use the first Ganache account
+
+deployedContract.deploy({ data: bytecode })
+  .send({
+    from: fromAccount,
+    gas: 1500000,
+    gasPrice: web3.utils.toWei('0.00003', 'ether')
+  })
+  .then((newContractInstance) => {
+    deployedContract.options.address = newContractInstance.options.address;
+    console.log("Contract deployed to:", newContractInstance.options.address);
+  });

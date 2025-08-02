@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Bank DApp</title>
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+</head>
+<body>
+    <h1>Bank Contract</h1>
+    <button onclick="connectWallet()">Connect Wallet</button>
+    <p><strong>Account:</strong> <span id="account">Not connected</span></p>
+    <p><strong>Balance:</strong> <span id="balance">0</span></p>
+
+    <h3>Deposit</h3>
+    <input type="number" id="depositAmount" placeholder="Amount to deposit">
+    <button onclick="deposit()">Deposit</button>
+
+    <h3>Withdraw</h3>
+    <input type="number" id="withdrawAmount" placeholder="Amount to withdraw">
+    <button onclick="withdraw()">Withdraw</button>
+
+    <script>
+        let web3;
+        let contract;
+        let userAccount;
+
+        // Replace this with your actual contract address
+        const contractAddress = "0xd1148BE7061DeD34e79aCCEF9E490b02a84D7926";
+
+        // Replace this with your ABI
+        const abi = [{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[],"name":"balance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"deposit","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"getBalance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"withdrawal","outputs":[],"stateMutability":"nonpayable","type":"function"}]
+
+        async function connectWallet() {
+            if (window.ethereum) {
+                web3 = new Web3(window.ethereum);
+                const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                userAccount = accounts[0];
+                document.getElementById("account").innerText = userAccount;
+                contract = new web3.eth.Contract(abi, contractAddress);
+                updateBalance();
+            } else {
+                alert("Please install MetaMask to use this DApp.");
+            }
+        }
+
+        async function updateBalance() {
+            if (contract) {
+                const balance = await contract.methods.getBalance().call();
+                document.getElementById("balance").innerText = balance;
+            }
+        }
+
+        async function deposit() {
+            const amount = document.getElementById("depositAmount").value;
+            if (!amount) return alert("Enter deposit amount");
+
+            await contract.methods.deposit(amount).send({ from: userAccount });
+            updateBalance();
+        }
+
+        async function withdraw() {
+            const amount = document.getElementById("withdrawAmount").value;
+            if (!amount) return alert("Enter withdrawal amount");
+
+            await contract.methods.withdrawal(amount).send({ from: userAccount });
+            updateBalance();
+        }
+    </script>
+</body>
+</html>
